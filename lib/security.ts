@@ -1,4 +1,4 @@
-// CyberShield Nepal - Core Security Analysis Utilities
+// HaCheck - Core Security Analysis Utilities
 
 export interface PasswordAnalysis {
   score: number;
@@ -150,8 +150,10 @@ function generateExplanation(score: number, strength: string, length: number, en
 }
 
 // URL Scanner
+export type RiskLevel = "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+
 export interface UrlAnalysis {
-  riskLevel: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  riskLevel: RiskLevel;
   score: number;
   isHttps: boolean;
   domainAge: string;
@@ -161,124 +163,412 @@ export interface UrlAnalysis {
   urlStructure: string;
   reputation: string;
   explanation: string;
+  isTrustedDomain: boolean;
+  detectedIndicators: string[];
+  trustIndicators: string[];
 }
 
-const SUSPICIOUS_KEYWORDS = [
-  "login", "verify", "account", "secure", "update", "confirm",
-  "bank", "paypal", "google", "facebook", "apple", "microsoft",
-  "alert", "suspended", "unlock", "free", "prize", "winner",
-  "lottery", "inheritance", "refund"
+// Trusted well-known domains - these are legitimate and should return 0% threat
+const TRUSTED_DOMAINS = new Set([
+  "google.com", "google.co.in", "google.co.uk", "google.ca", "google.com.au",
+  "facebook.com", "fb.com",
+  "youtube.com", "youtu.be",
+  "twitter.com", "x.com",
+  "instagram.com",
+  "linkedin.com",
+  "github.com", "github.io",
+  "wikipedia.org",
+  "microsoft.com", "live.com", "office.com", "microsoftonline.com", "azure.com",
+  "apple.com", "icloud.com",
+  "amazon.com", "amazon.in", "amazon.co.uk", "aws.amazon.com",
+  "openai.com", "chat.openai.com",
+  "netflix.com",
+  "reddit.com",
+  "stackoverflow.com", "stackexchange.com",
+  "medium.com",
+  "dropbox.com",
+  "slack.com",
+  "zoom.us",
+  "whatsapp.com",
+  "telegram.org",
+  "spotify.com",
+  "airbnb.com",
+  "ebay.com",
+  "paypal.com",
+  "adobe.com",
+  "canva.com",
+  "notion.so",
+  "vercel.app", "vercel.com",
+  "supabase.com", "supabase.co",
+  "nepal.gov.np", "nepalpolice.gov.np",
+  "cyberbureau.nepalpolice.gov.np",
+  "ncell.com.np", "ntc.net.np"
+]);
+
+// Brands and their correct domain suffixes - used to detect typosquatting
+const BRAND_DOMAINS = [
+  { name: "google", domains: ["google.com", "google.co.in", "google.co.uk"] },
+  { name: "facebook", domains: ["facebook.com", "fb.com"] },
+  { name: "youtube", domains: ["youtube.com", "youtu.be"] },
+  { name: "twitter", domains: ["twitter.com", "x.com"] },
+  { name: "instagram", domains: ["instagram.com"] },
+  { name: "linkedin", domains: ["linkedin.com"] },
+  { name: "github", domains: ["github.com", "github.io"] },
+  { name: "wikipedia", domains: ["wikipedia.org"] },
+  { name: "microsoft", domains: ["microsoft.com", "live.com", "office.com"] },
+  { name: "apple", domains: ["apple.com", "icloud.com"] },
+  { name: "amazon", domains: ["amazon.com", "amazon.in"] },
+  { name: "paypal", domains: ["paypal.com"] },
+  { name: "netflix", domains: ["netflix.com"] },
+  { name: "openai", domains: ["openai.com"] },
+  { name: "spotify", domains: ["spotify.com"] },
+  { name: "whatsapp", domains: ["whatsapp.com"] },
+  { name: "telegram", domains: ["telegram.org"] },
+  { name: "dropbox", domains: ["dropbox.com"] },
 ];
 
-const TYPOSQUAT_TERMS = [
-  "g00gle", "gooogle", "gogle", "facebo0k", "facebok", "faceb00k",
-  "fac3book", "facobook", "fa-cebook", "paypa1", "paypai", "paypaI",
-  "arnazon", "arnazone", "amazzon", "amazonn"
+// Phishing/credential-harvesting keywords that appear in suspicious URL paths
+// NOTE: These are checked against the PATH, not the domain
+const PHISHING_PATH_KEYWORDS = [
+  "verify-account", "account-verify", "secure-login", "login-secure",
+  "password-reset", "unlock-account", "suspended-account", "confirm-identity",
+  "verify-identity", "update-payment", "confirm-account", "secure-checkout",
+  "wallet-verify", "bank-verify", "2fa-verify", "otp-verify", "security-check",
+  "account-alert", "unusual-activity", "login-verification", "identity-confirm",
+  "password-confirm", "ssn-verify", "tax-refund", "prize-claim", "lottery-winner",
+  "inheritance-claim", "refund-processing", "gift-card", "free-iphone", "free-voucher"
 ];
 
-export function analyzeUrl(url: string): UrlAnalysis {
-  let score = 0;
-  let riskLevel: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL" = "LOW";
+// Suspicious TLDs commonly used for phishing
+const SUSPICIOUS_TLDS = new Set([
+  ".tk", ".ml", ".ga", ".cf", ".gq", ".xyz", ".top", ".icu",
+  ".rest", ".click", ".link", ".info", ".biz", ".stream", ".download",
+  ".country", ".science", ".review", ".work", ".men", ".loan", ".date", ".win"
+]);
 
+// Typosquatting patterns - misspelled versions of well-known brands
+const TYPOSQUAT_PATTERNS = [
+  // Character substitution (0 for o, 1 for l, etc.)
+  { pattern: /g0{2,}gle/i, name: "Google" },
+  { pattern: /gogle|gooogle|goolge|googel|googlee|goog1e|g00gle/i, name: "Google" },
+  { pattern: /facebo0k|facebok|faceb00k|fac3book|facobook|fa-cebook|faceboo[k]{3,}/i, name: "Facebook" },
+  { pattern: /faceb00k-login|fb-login|fcebook|fasebook/i, name: "Facebook" },
+  { pattern: /paypa1|paypai|paypaI|pay-pal|paypa1-login|paypall/i, name: "PayPal" },
+  { pattern: /arnazon|arnazone|amazzon|amazonn|amaz0n|amzon/i, name: "Amazon" },
+  { pattern: /micros0ft|micr0soft|microsfot|microsoftt/i, name: "Microsoft" },
+  { pattern: /app1e|aple|appple|app1e-id/i, name: "Apple" },
+  { pattern: /youtub3|yutube|youtube-login|y0utube/i, name: "YouTube" },
+  { pattern: /instagr4m|instagrarn|insta-gram/i, name: "Instagram" },
+  { pattern: /1inkedin|link3din|linked1n/i, name: "LinkedIn" },
+  { pattern: /tw1tter|twitt3r|twiter|tvvitter/i, name: "Twitter" },
+  { pattern: /netf1ix|netfl1x|netflixx|netfIix/i, name: "Netflix" },
+  { pattern: /whatsappp|whats-ap|what5app/i, name: "WhatsApp" },
+  { pattern: /wh4tsapp|whtsapp|whatsap/i, name: "WhatsApp" },
+];
+
+// Suspicious path patterns for credential harvesting
+const CREDENTIAL_PATTERNS = [
+  /\/login(?:\/|$|[?#])/i,
+  /\/signin(?:\/|$|[?#])/i,
+  /\/verify(?:\/|$|[?#])/i,
+  /\/account\/?(?:update|verify|confirm)?/i,
+  /\/secure(?:\/|$|[?#])/i,
+  /\/auth(?:\/|$|[?#])/i,
+  /\/password(?:-|\/)/i,
+  /\/wallet(?:\/|$|[?#])/i,
+  /\/payment(?:\/|$|[?#])/i,
+];
+
+// Unicode homograph lookalike characters (Cyrillic, Greek, etc.)
+const HOMOGRAPH_CHARS: Record<string, string> = {
+  'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'у': 'y',
+  'х': 'x', 'н': 'h', 'к': 'k', 'м': 'm', 'т': 't', 'в': 'b',
+  'і': 'i', 'ї': 'i', 'ј': 'j', 'ѕ': 's', 'ɡ': 'g', 'ɩ': 'l',
+  'ϲ': 'c', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'y', 'ι': 'i',
+};
+
+export function analyzeUrl(inputUrl: string): UrlAnalysis {
   // Normalize URL
-  const normalizedUrl = url.trim().toLowerCase();
-  const isHttps = normalizedUrl.startsWith("https://");
-  const hasHttp = normalizedUrl.startsWith("http://");
-  
-  // HTTPS check
-  if (!hasHttp && !isHttps) {
-    score += 20;
-  } else if (!isHttps && hasHttp) {
-    score += 30;
+  let normalizedUrl = inputUrl.trim().toLowerCase();
+  if (!/^https?:\/\//i.test(normalizedUrl)) {
+    normalizedUrl = "https://" + normalizedUrl;
   }
 
-  // Typosquatting check
-  const typosquatting = TYPOSQUAT_TERMS.some(term => normalizedUrl.includes(term));
-
-  // Homograph attack check (look for lookalike characters)
-  const homograph = /[а-яА-Я]/i.test(normalizedUrl) || 
-    /[аеоіуе]/i.test(normalizedUrl.toLowerCase().replace(/[a-z0-9.-]/g, ""));
-
-  // Suspicious keywords
-  const suspiciousKeywords = SUSPICIOUS_KEYWORDS.some(keyword => 
-    normalizedUrl.includes(keyword)
-  );
-
-  // URL structure analysis
-  let urlStructure = "Standard URL structure";
-  const parts = normalizedUrl.split("/");
-  const domain = parts[2] || "";
-  
-  if (regionMatches(domain, "ip")) {
-    score += 25;
-    urlStructure = "Uses raw IP address instead of domain name";
-  } else if (domain.split(".").length > 3) {
-    score += 10;
-    urlStructure = "Unusually long subdomain chain";
-  }
-  
-  if (normalizedUrl.includes("@")) {
-    score += 30;
-    urlStructure = "Contains @ symbol (potential credential phishing)";
+  let urlObj: URL;
+  try {
+    urlObj = new URL(normalizedUrl);
+  } catch {
+    // Invalid URL - high risk
+    return {
+      riskLevel: "HIGH",
+      score: 65,
+      isHttps: false,
+      domainAge: "Unknown",
+      typosquatting: false,
+      homograph: false,
+      suspiciousKeywords: true,
+      urlStructure: "Invalid or malformed URL format",
+      reputation: "Malformed URL",
+      explanation: "This URL is malformed or invalid. Malformed URLs are often used in phishing attacks to bypass security filters.",
+      isTrustedDomain: false,
+      detectedIndicators: ["Malformed URL structure"],
+      trustIndicators: [],
+    };
   }
 
-  if (normalizedUrl.includes("-")) {
-    score += 5;
-  }
+  const isHttps = urlObj.protocol === "https:";
+  const hostname = urlObj.hostname.toLowerCase();
+  const path = urlObj.pathname.toLowerCase();
+  const fullUrl = urlObj.href.toLowerCase();
 
-  if (normalizedUrl.length > 75) {
-    score += 5;
-    urlStructure = "Abnormally long URL";
-  }
+  // Remove www. prefix for domain matching
+  const domainWithoutWww = hostname.startsWith("www.") ? hostname.slice(4) : hostname;
+  const registrableDomain = getRegistrableDomain(domainWithoutWww);
 
-  // Apply scores
-  if (typosquatting) score += 40;
-  if (homograph) score += 35;
-  if (suspiciousKeywords) score += 15;
+  // Detect indicators
+  const detectedIndicators: string[] = [];
+  const trustIndicators: string[] = [];
 
-  // Calculate reputation based on score
-  let reputation = "Unknown";
-  if (score >= 80) {
-    riskLevel = "CRITICAL";
-    reputation = "Reported malicious";
-  } else if (score >= 60) {
-    riskLevel = "HIGH";
-    reputation = "Suspicious - potentially dangerous";
-  } else if (score >= 30) {
-    riskLevel = "MEDIUM";
-    reputation = "Some risk indicators detected";
+  let score = 0;
+  let isTrustedDomain = TRUSTED_DOMAINS.has(registrableDomain);
+
+  // ==========================================
+  // POSITIVE TRUST INDICATORS (reduce score)
+  // ==========================================
+
+  // 1. Valid HTTPS
+  if (isHttps) {
+    trustIndicators.push("Uses HTTPS encryption");
   } else {
-    riskLevel = "LOW";
-    reputation = "No obvious risk indicators";
+    score += 25;
+    detectedIndicators.push("No HTTPS encryption - data is transmitted unencrypted");
+  }
+
+  // 2. Trusted domain
+  if (isTrustedDomain) {
+    trustIndicators.push(`Belongs to well-known trusted domain (${registrableDomain})`);
+  }
+
+  // 3. Trusted TLD
+  const trustedTld = /\.(com|org|net|edu|gov|io|dev|app|co|in|com\.np|org\.np|edu\.np|gov\.np)$/i.test(registrableDomain);
+  if (trustedTld) {
+    trustIndicators.push("Uses a trusted top-level domain");
+  }
+
+  // 4. Not using IP address
+  const isIpAddress = /^\d+\.\d+\.\d+\.\d+$/.test(domainWithoutWww);
+  if (isIpAddress) {
+    score += 30;
+    detectedIndicators.push("Uses a raw IP address instead of a domain name - highly unusual for legitimate services");
+  } else {
+    trustIndicators.push("Uses a proper domain name");
+  }
+
+  // ==========================================
+  // NEGATIVE RISK INDICATORS (increase score)
+  // ==========================================
+
+  // 5. Typosquatting / misspelled brand
+  let typosquatting = false;
+  for (const tp of TYPOSQUAT_PATTERNS) {
+    if (tp.pattern.test(hostname)) {
+      typosquatting = true;
+      detectedIndicators.push(`Misspelled/typosquatted ${tp.name} domain detected`);
+      score += 45;
+      break;
+    }
+  }
+
+  // Check for brand names in wrong domain (e.g., facebook-security.com)
+  if (!typosquatting && !isTrustedDomain) {
+    for (const brand of BRAND_DOMAINS) {
+      const brandMention = hostname.includes(brand.name);
+      const isActualBrandDomain = brand.domains.some(d => registrableDomain === d || registrableDomain.endsWith("." + d));
+      if (brandMention && !isActualBrandDomain) {
+        typosquatting = true;
+        detectedIndicators.push(`Impersonates ${brand.name.charAt(0).toUpperCase() + brand.name.slice(1)} - brand name used in non-official domain`);
+        score += 35;
+        break;
+      }
+    }
+  }
+
+  // 6. Homograph attack (Unicode lookalike characters)
+  let homograph = false;
+  const unicodeChars = hostname.match(/[^\x00-\x7F]/g);
+  if (unicodeChars && unicodeChars.length > 0) {
+    homograph = true;
+    detectedIndicators.push("Contains non-ASCII lookalike characters (internationalized domain attack)");
+    score += 40;
+  }
+
+  // 7. Suspicious keywords in path (phishing indicators)
+  const suspiciousKeywords = PHISHING_PATH_KEYWORDS.some(kw => path.includes(kw));
+  if (suspiciousKeywords) {
+    const foundKw = PHISHING_PATH_KEYWORDS.find(kw => path.includes(kw));
+    detectedIndicators.push(`Contains phishing-related path keyword: "${foundKw}"`);
+    score += 30;
+  }
+
+  // 8. Credential harvesting patterns
+  const hasCredentialPattern = CREDENTIAL_PATTERNS.some(pattern => pattern.test(path));
+  if (hasCredentialPattern && !isTrustedDomain) {
+    detectedIndicators.push("Login/credential collection path on non-trusted domain");
+    score += 25;
+  }
+
+  // 9. Suspicious TLD
+  const suspiciousTld = SUSPICIOUS_TLDS.has("." + registrableDomain.split(".").pop());
+  if (suspiciousTld && !isTrustedDomain) {
+    detectedIndicators.push("Uses a TLD commonly associated with phishing/malware");
+    score += 20;
+  }
+
+  // 10. Excessive hyphens
+  const hyphenCount = (domainWithoutWww.match(/-/g) || []).length;
+  if (hyphenCount >= 2) {
+    detectedIndicators.push(`Contains ${hyphenCount} hyphens - common in phishing domains`);
+    score += 15;
+  }
+
+  // 11. @ symbol in URL (credential phishing)
+  if (fullUrl.includes("@")) {
+    detectedIndicators.push("Contains @ symbol - can trick users into thinking the URL is different");
+    score += 30;
+  }
+
+  // 12. Encoded characters
+  const encodedChars = fullUrl.match(/%[0-9a-f]{2}/g) || [];
+  if (encodedChars.length >= 3) {
+    detectedIndicators.push("Contains URL-encoded characters - used to obfuscate malicious links");
+    score += 15;
+  }
+
+  // 13. Excessive subdomains
+  const subdomainCount = domainWithoutWww.split(".").length;
+  if (subdomainCount > 3 && !isTrustedDomain) {
+    detectedIndicators.push("Unusually long subdomain chain");
+    score += 10;
+  }
+
+  // 14. Long URL
+  if (fullUrl.length > 100) {
+    detectedIndicators.push("Abnormally long URL");
+    score += 5;
+  }
+
+  // 15. Query parameters with suspicious values
+  const suspiciousParams = /(password|username|email|token|session|otp|credit|card|ssn|cvv|pin)=/i.test(fullUrl);
+  if (suspiciousParams) {
+    detectedIndicators.push("Sensitive data in URL query parameters");
+    score += 25;
+  }
+
+  // 16. Port in URL (unusual for web)
+  if (urlObj.port && urlObj.port !== "443" && urlObj.port !== "80") {
+    detectedIndicators.push(`Uses non-standard port ${urlObj.port} - common in phishing infrastructure`);
+    score += 15;
+  }
+
+  // If trusted domain, ensure score stays at 0 unless there are STRONG malicious indicators
+  if (isTrustedDomain && !typosquatting && !homograph) {
+    const strongIndicators = [
+      detectedIndicators.some(i => i.includes("IP address")),
+      detectedIndicators.some(i => i.includes("@ symbol")),
+      detectedIndicators.some(i => i.includes("Non-standard port")),
+    ];
+    if (!strongIndicators.some(Boolean)) {
+      score = 0;
+      detectedIndicators.length = 0;
+    }
+  }
+
+  // Determine URL structure
+  let urlStructure = "Standard URL structure";
+  if (isIpAddress) {
+    urlStructure = "Uses raw IP address instead of domain name";
+  } else if (subdomainCount > 3) {
+    urlStructure = "Unusually long subdomain chain";
+  } else if (fullUrl.length > 100) {
+    urlStructure = "Abnormally long URL";
+  } else if (fullUrl.includes("@")) {
+    urlStructure = "Contains @ symbol (potential credential phishing)";
   }
 
   // Clamp score
   score = Math.max(0, Math.min(100, score));
 
-  // Generate explanation
-  let explanation = "";
-  if (riskLevel === "CRITICAL") {
-    explanation = `This URL shows multiple critical risk indicators. It may attempt to steal your credentials or infect your device. Do not visit this website.`;
-  } else if (riskLevel === "HIGH") {
-    explanation = `This URL contains several suspicious elements that could indicate a phishing attack. Exercise extreme caution.`;
-  } else if (riskLevel === "MEDIUM") {
-    explanation = `This URL shows some potential risk indicators. Verify the website is legitimate before entering any sensitive information.`;
+  // Determine risk level with improved categories
+  let riskLevel: RiskLevel;
+  let reputation: string;
+
+  if (score >= 81) {
+    riskLevel = "CRITICAL";
+    reputation = "Dangerous - do not visit";
+  } else if (score >= 61) {
+    riskLevel = "HIGH";
+    reputation = "High risk - potentially dangerous";
+  } else if (score >= 31) {
+    riskLevel = "MEDIUM";
+    reputation = "Suspicious - proceed with caution";
+  } else if (score >= 11) {
+    riskLevel = "MEDIUM";
+    reputation = "Low risk - some indicators present";
   } else {
-    explanation = `This URL appears to be safe. No significant risk indicators were detected.`;
+    riskLevel = "LOW";
+    reputation = "Safe - no risk indicators";
+  }
+
+  // Generate detailed explanation
+  let explanation: string;
+
+  if (score === 0) {
+    explanation = `This website appears to be legitimate. It uses ${isHttps ? "HTTPS encryption" : "standard HTTP"}, belongs to a trusted domain (${registrableDomain}), and shows no indicators of phishing, malware, or suspicious behavior.`;
+  } else if (riskLevel === "CRITICAL") {
+    explanation = `This URL shows multiple critical risk indicators: ${detectedIndicators.join("; ")}. It may attempt to steal your credentials or install malware. Do not visit this website.`;
+  } else if (riskLevel === "HIGH") {
+    explanation = `This URL contains several suspicious elements: ${detectedIndicators.join("; ")}. It may be a phishing attempt or malicious website. Exercise extreme caution.`;
+  } else if (riskLevel === "MEDIUM" && score >= 31) {
+    explanation = `This URL shows concerning indicators: ${detectedIndicators.join("; ")}. It may be impersonating a legitimate service. Verify before entering any sensitive information.`;
+  } else if (riskLevel === "MEDIUM") {
+    explanation = `This URL has minor risk indicators: ${detectedIndicators.length > 0 ? detectedIndicators.join("; ") : "no significant indicators"}. Exercise caution when providing personal information.`;
+  } else {
+    explanation = "This URL appears to be safe with no significant risk indicators detected.";
   }
 
   return {
     riskLevel,
     score,
-    isHttps: hasHttp || isHttps,
-    domainAge: domainAgeFromDomain(domain),
+    isHttps,
+    domainAge: domainAgeFromDomain(domainWithoutWww),
     typosquatting,
     homograph,
     suspiciousKeywords,
     urlStructure,
     reputation,
     explanation,
+    isTrustedDomain,
+    detectedIndicators,
+    trustIndicators,
   };
+}
+
+function getRegistrableDomain(hostname: string): string {
+  const parts = hostname.split(".");
+  if (parts.length <= 2) return hostname;
+  
+  // Handle country-code TLDs (e.g., .co.uk, .com.np, .org.np)
+  const ccTlds = new Set([
+    "co.uk", "org.uk", "com.np", "org.np", "edu.np", "gov.np",
+    "com.au", "co.in", "co.jp", "com.br", "co.za"
+  ]);
+  
+  const lastTwo = parts.slice(-2).join(".");
+  if (ccTlds.has(lastTwo)) {
+    return parts.slice(-3).join(".");
+  }
+  
+  return parts.slice(-2).join(".");
 }
 
 function regionMatches(domain: string, pattern: string): boolean {

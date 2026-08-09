@@ -8,6 +8,8 @@ const nextConfig = {
       bodySizeLimit: "10mb",
     },
   },
+  // Ensure serverless functions can access the database
+  serverExternalPackages: ["@prisma/client", "bcryptjs"],
 };
 
 export default nextConfig;

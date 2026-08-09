@@ -25,7 +25,7 @@ export default function DemoDashboardPage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold">Demo Dashboard</h1>
-            <p className="text-muted-foreground">Explore CyberShield Nepal's features</p>
+            <p className="text-muted-foreground">Explore HaCheck's features</p>
           </div>
           <Badge variant="info" className="flex items-center gap-1">
             <Sparkles className="h-3 w-3" />
@@ -37,7 +37,7 @@ export default function DemoDashboardPage() {
         <div className="rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/20 via-primary/10 to-transparent p-6">
           <h2 className="mb-2 text-xl font-bold">Welcome to the Demo!</h2>
           <p className="mb-4 text-sm text-muted-foreground">
-            This is a preview of the CyberShield Nepal dashboard. Create a free account to access all features.
+            This is a preview of the HaCheck dashboard. Create a free account to access all features.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/auth/signup">

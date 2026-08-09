@@ -1,5 +1,8 @@
 {
   "version": 2,
+  "buildCommand": "prisma generate --schema prisma/schema.prisma && next build",
+  "installCommand": "npm install",
+  "framework": "nextjs",
   "headers": [
     {
       "source": "/(.*)",

@@ -165,12 +165,19 @@ export default function UrlScannerPage() {
                         <p className="mt-4 text-sm font-medium">{analysis.reputation}</p>
                       </div>
 
-                      <div className="space-y-3">
+                    <div className="space-y-3">
                         <CheckItem
                           label="HTTPS"
                           value={analysis.isHttps ? "Secure" : "Not Secure"}
                           positive={analysis.isHttps}
                         />
+                        {analysis.isTrustedDomain && (
+                          <CheckItem
+                            label="Trusted Domain"
+                            value={analysis.isTrustedDomain ? "Recognized" : "Unknown"}
+                            positive={true}
+                          />
+                        )}
                         <CheckItem
                           label="Typosquatting"
                           value={analysis.typosquatting ? "Detected" : "None"}

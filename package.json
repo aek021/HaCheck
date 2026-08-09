@@ -1,10 +1,10 @@
 {
-  "name": "cybershield-nepal",
+  "name": "hacheck",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
+    "dev": "prisma generate --schema prisma/schema.sqlite.prisma && next dev",
+    "build": "prisma generate --schema prisma/schema.sqlite.prisma && next build",
     "start": "next start",
     "lint": "next lint",
     "type-check": "tsc --noEmit",
@@ -12,10 +12,12 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
-    "postinstall": "prisma generate"
+    "db:local": "prisma generate --schema prisma/schema.sqlite.prisma && prisma db push --schema prisma/schema.sqlite.prisma && prisma db seed --schema prisma/schema.sqlite.prisma",
+    "db:prod": "prisma generate --schema prisma/schema.prisma && prisma migrate deploy --schema prisma/schema.prisma && prisma db seed --schema prisma/schema.prisma",
+    "postinstall": "prisma generate --schema prisma/schema.sqlite.prisma"
   },
   "prisma": {
-    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
+    "seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -70,7 +72,7 @@
     "postcss": "^8.4.49",
     "prisma": "^5.22.0",
     "tailwindcss": "^3.4.14",
-    "ts-node": "^10.9.2",
+    "tsx": "^4.19.2",
     "typescript": "^5.6.3"
   }
 }

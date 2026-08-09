@@ -1,4 +1,4 @@
-// Nepali Translations for CyberShield Nepal
+// Nepali Translations for HaCheck
 import { en } from "./en";
 
 export const ne: Record<keyof typeof en, string> = {
@@ -17,7 +17,7 @@ export const ne: Record<keyof typeof en, string> = {
   "hero.badge": "नेपालका लागि बनाइएको · जो कुरा महत्वपूर्ण छ, त्यसको रक्षा गर्नुहोस्",
   "hero.title1": "तपाईंको डिजिटल जीवनको रक्षा गर्नुहोस्",
   "hero.title2": "आक्रमणकारीहरूभन्दा अघि",
-  "hero.subtitle": "CyberShield Nepal तपाईंको AI-संचालित व्यक्तिगत साइबर सुरक्षा प्लेटफर्म हो। पासवर्ड स्क्यान गर्नुहोस्, फिसिङ पत्ता लगाउनुहोस्, इमेल उल्लंघन जाँच गर्नुहोस्, र तुरुन्त AI-संचालित सुरक्षा प्राप्त गर्नुहोस् — सबै एकै ठाउँमा।",
+  "hero.subtitle": "HaCheck तपाईंको AI-संचालित व्यक्तिगत साइबर सुरक्षा प्लेटफर्म हो। पासवर्ड स्क्यान गर्नुहोस्, फिसिङ पत्ता लगाउनुहोस्, इमेल उल्लंघन जाँच गर्नुहोस्, र तुरुन्त AI-संचालित सुरक्षा प्राप्त गर्नुहोस् — सबै एकै ठाउँमा।",
   "hero.ctaScan": "नि:शुल्क सुरक्षा स्क्यान चलाउनुहोस्",
   "hero.ctaDemo": "डेमो हेर्नुहोस्",
   "hero.free": "सुरु गर्न नि:शुल्क",
@@ -44,7 +44,7 @@ export const ne: Record<keyof typeof en, string> = {
 
   // Workflow
   "workflow.title1": "कसरी",
-  "workflow.title2": "CyberShield Nepal",
+  "workflow.title2": "HaCheck",
   "workflow.title3": "काम गर्छ",
   "workflow.scan": "स्क्यान",
   "workflow.scan.desc": "खतराहरूका लागि पासवर्ड, URL, इमेल, र सन्देशहरू विश्लेषण गर्नुहोस्",
@@ -74,7 +74,7 @@ export const ne: Record<keyof typeof en, string> = {
   // CTA
   "cta.title1": "साइबर आक्रमणहरू",
   "cta.title2": "नेपालमा बढ्दै गएका छन्",
-  "cta.subtitle": "धेरै ढिलो नहुँदै पर्खनुहोस्। आजै CyberShield Nepal सँग आफ्नो डिजिटल सुरक्षाको नियन्त्रण लिनुहोस्।",
+  "cta.subtitle": "धेरै ढिलो नहुँदै पर्खनुहोस्। आजै HaCheck सँग आफ्नो डिजिटल सुरक्षाको नियन्त्रण लिनुहोस्।",
   "cta.getStarted": "नि:शुल्क सुरु गर्नुहोस्",
   "cta.emergency": "आपतकालीन सहायता",
 
@@ -87,7 +87,7 @@ export const ne: Record<keyof typeof en, string> = {
 
   // Auth
   "auth.welcomeBack": "पुन: स्वागत छ",
-  "auth.signInSubtitle": "तपाईंको CyberShield Nepal खातामा साइन इन गर्नुहोस्",
+  "auth.signInSubtitle": "तपाईंको HaCheck खातामा साइन इन गर्नुहोस्",
   "auth.createAccount": "खाता सिर्जना गर्नुहोस्",
   "auth.signUpSubtitle": "आजै आफ्नो डिजिटल जीवनको सुरक्षा सुरु गर्नुहोस्",
   "auth.email": "इमेल",
@@ -140,7 +140,7 @@ export const ne: Record<keyof typeof en, string> = {
   "dash.emergencyHelp": "आपतकालीन सहायता",
   "dash.recentActivity": "हालैका गतिविधिहरू",
   "dash.recentActivityDesc": "तपाईंका हालैका सुरक्षा कार्यहरू",
-  "dash.protectedBy": "CyberShield Nepal द्वारा सुरक्षित",
+  "dash.protectedBy": "HaCheck द्वारा सुरक्षित",
   "dash.emergency": "आपतकालीन",
 
   // Password Checker
@@ -290,7 +290,7 @@ export const ne: Record<keyof typeof en, string> = {
   // AI Advisor
   "ai.title": "AI सुरक्षा सल्लाहकार",
   "ai.subtitle": "तपाईंको साइबर सुरक्षा प्रश्नहरूको तुरुन्त जवाफ प्राप्त गर्नुहोस्",
-  "ai.assistant": "CyberShield AI सहायक",
+  "ai.assistant": "HaCheck AI सहायक",
   "ai.assistantDesc": "साइबर सुरक्षा, अनलाइन सुरक्षा, वा डिजिटल सुरक्षाको बारेमा जे पनि सोध्नुहोस्",
   "ai.welcome": "म तपाईंलाई कसरी मद्दत गर्न सक्छु?",
   "ai.welcomeDesc": "ठगी पत्ता लगाउने, खाता सुरक्षा, पासवर्ड सुरक्षा, वा कुनै पनि साइबर सुरक्षा चिन्ताको बारेमा सोध्नुहोस्।",

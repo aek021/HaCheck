@@ -15,35 +15,8 @@ const registerSchema = z.object({
     .regex(/[^A-Za-z0-9]/, "Password must include a symbol"),
 });
 
-// Rate limiting: simple in-memory implementation
-const rateLimit = new Map<string, { count: number; timestamp: number }>();
-const RATE_LIMIT_MAX = 5;
-const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
-
 export async function POST(request: Request) {
   try {
-    // Get client IP for rate limiting
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
-    const now = Date.now();
-
-    // Rate limiting
-    const rateData = rateLimit.get(ip);
-    if (rateData) {
-      if (now - rateData.timestamp > RATE_LIMIT_WINDOW) {
-        rateLimit.set(ip, { count: 1, timestamp: now });
-      } else if (rateData.count >= RATE_LIMIT_MAX) {
-        return NextResponse.json(
-          { error: "Too many registration attempts. Please try again later." },
-          { status: 429 }
-        );
-      } else {
-        rateData.count++;
-        rateLimit.set(ip, rateData);
-      }
-    } else {
-      rateLimit.set(ip, { count: 1, timestamp: now });
-    }
-
     const body = await request.json();
 
     // Validate input
@@ -106,7 +79,7 @@ export async function POST(request: Request) {
     await prisma.notification.create({
       data: {
         userId: user.id,
-        title: "Welcome to CyberShield Nepal!",
+        title: "Welcome to HaCheck!",
         message: "Your digital safety journey starts here. Complete your first security scan to get your base score.",
       },
     });

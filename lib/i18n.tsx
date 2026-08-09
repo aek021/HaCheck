@@ -24,12 +24,12 @@ const translations: Record<Language, typeof en> = {
 
 function detectBrowserLanguage(): Language {
   if (typeof window === "undefined") return "en";
-  const stored = localStorage.getItem("cybershield-language");
+  const stored = localStorage.getItem("hacheck-language");
   if (stored === "en" || stored === "ne") return stored;
   const cookieLanguage = document.cookie
     .split(";")
     .map((cookie) => cookie.trim())
-    .find((cookie) => cookie.startsWith("cybershield-language="))
+    .find((cookie) => cookie.startsWith("hacheck-language="))
     ?.split("=")[1];
   if (cookieLanguage === "en" || cookieLanguage === "ne") return cookieLanguage;
   const browserLang = navigator.language.toLowerCase();
@@ -48,8 +48,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
 
   const setLanguage = (lang: Language) => {
     setLanguageState(lang);
-    localStorage.setItem("cybershield-language", lang);
-    document.cookie = `cybershield-language=${lang}; path=/; max-age=31536000; samesite=lax`;
+    localStorage.setItem("hacheck-language", lang);
+    document.cookie = `hacheck-language=${lang}; path=/; max-age=31536000; samesite=lax`;
     document.documentElement.lang = lang;
   };
 
