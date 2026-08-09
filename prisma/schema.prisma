@@ -1,0 +1,167 @@
+// CyberShield Nepal Database Schema
+// PostgreSQL for production, SQLite fallback for local development
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String        @id @default(cuid())
+  name            String
+  email           String        @unique
+  emailVerified   DateTime?
+  password        String?
+  image           String?
+  role            String        @default("USER") // USER, ADMIN
+  googleId        String?       @unique
+  mfaEnabled      Boolean       @default(false)
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  passwordScans   PasswordScan[]
+  urlScans        UrlScan[]
+  emailChecks     EmailCheck[]
+  securityScores  SecurityScore[]
+  activityLogs    ActivityLog[]
+  expertRequests  ExpertRequest[]
+  devices         Device[]
+  notifications   Notification[]
+  learningProgress LearningProgress[]
+}
+
+model PasswordScan {
+  id            String       @id @default(cuid())
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Store only analysis metadata, NEVER the actual password
+  score         Int
+  strength      String       // WEAK, MEDIUM, STRONG
+  length        Int
+  entropy       Float
+  hasUpperCase  Boolean
+  hasLowerCase  Boolean
+  hasNumbers    Boolean
+  hasSymbols    Boolean
+  hasDictionary Boolean
+  hasSequential Boolean
+  hasRepeated   Boolean
+  crackTime     String
+  suggestions   String       // JSON string array
+  createdAt     DateTime     @default(now())
+}
+
+model UrlScan {
+  id             String       @id @default(cuid())
+  userId         String?
+  user           User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url            String
+  riskLevel      String       @default("LOW") // LOW, MEDIUM, HIGH, CRITICAL
+  score          Int
+  isHttps        Boolean
+  domainAge      String?
+  typosquatting  Boolean
+  homograph      Boolean
+  suspiciousKeywords Boolean
+  urlStructure   String
+  reputation     String?
+  explanation    String
+  createdAt      DateTime     @default(now())
+}
+
+model EmailCheck {
+  id            String       @id @default(cuid())
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email         String
+  isBreached    Boolean
+  breachCount   Int          @default(0)
+  breaches      String       // JSON string
+  riskLevel     String       @default("LOW")
+  recommendedActions String  // JSON string array
+  createdAt     DateTime     @default(now())
+}
+
+model SecurityScore {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score       Int
+  weakPasswords Int    @default(0)
+  reusedPasswords  Int  @default(0)
+  breachedAccounts  Int  @default(0)
+  suspiciousUrls    Int  @default(0)
+  mfaEnabled       Boolean @default(false)
+  devicesAtRisk    Int    @default(0)
+  improvementRoadmap String // JSON string array
+  createdAt   DateTime @default(now())
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String       // PASSWORD_ANALYZED, URL_SCANNED, etc.
+  description String
+  metadata  String?      // JSON string
+  createdAt DateTime     @default(now())
+}
+
+model ExpertRequest {
+  id            String       @id @default(cuid())
+  userId        String?
+  user          User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName      String
+  email         String
+  phone         String
+  incidentType  String       // PHISHING, FINANCIAL_FRAUD, etc.
+  description   String
+  screenshotUrl String?
+  documentUrl   String?
+  preferredContact String
+  riskLevel     String       @default("MEDIUM")
+  status        String       @default("PENDING")
+  reportId      String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model Device {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  type        String   // WINDOWS, ANDROID, IOS, MAC
+  securityItems String // JSON string
+  completionPercent Int
+  lastChecked DateTime @default(now())
+  createdAt   DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model LearningProgress {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  String
+  level     Int      @default(1)
+  quizzesPassed Int  @default(0)
+  badges    String   // JSON string array
+  progressPercent Int @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+}
