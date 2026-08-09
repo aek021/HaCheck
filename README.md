@@ -1,9 +1,9 @@
-# 🛡️ HaCheck
+# 🛡️ HaCheck-BoTek
 
 **AI-Powered Personal Cybersecurity & Digital Safety Platform for Nepal**
 
 HaCheck is a production-ready, hackathon-level web application that helps users detect cybersecurity risks, understand threats, and take immediate corrective action. The platform follows the workflow: **Scan → Analyze → Explain → Fix → Protect**.
-
+ ok
 ## 🚀 Features
 
 ### Core Security Tools
