@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🛡️ CyberShield Nepal
 
 **AI-Powered Personal Cybersecurity & Digital Safety Platform for Nepal**
@@ -226,3 +227,7 @@ MIT License - see LICENSE file
 ---
 
 **Made with ❤️ for Nepal** 🇳🇵
+=======
+# hackafest2026
+This is a repository that includes all the code and web application developed by BoTek through 6 Hours Vibe-coding during Hackafest 2026 at BIC Biratnagar. 
+>>>>>>> c98c52ca23a1f25b1b4b30dfbf952506e07ede3b
