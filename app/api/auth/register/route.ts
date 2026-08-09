@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     await prisma.notification.create({
       data: {
         userId: user.id,
-        title: "Welcome to CyberShield Nepal!",
+        title: "Welcome to HaCheck!",
         message: "Your digital safety journey starts here. Complete your first security scan to get your base score.",
       },
     });

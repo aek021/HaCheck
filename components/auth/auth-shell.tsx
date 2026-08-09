@@ -20,7 +20,7 @@ export function AuthShell({
           <Link href="/" className="inline-flex items-center space-x-2">
             <Shield className="h-10 w-10 text-primary" />
             <span className="text-2xl font-bold">
-              CyberShield <span className="text-gradient">Nepal</span>
+              Ha<span className="text-gradient">Check</span>
             </span>
           </Link>
         </div>

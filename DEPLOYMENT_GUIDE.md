@@ -1,4 +1,4 @@
-# CyberShield Nepal - Vercel Deployment Guide
+# HaCheck - Vercel Deployment Guide
 
 ## 🚨 Critical Fixes Applied
 
@@ -129,8 +129,8 @@ vercel --prod
 
 | Account | Email | Password | Role |
 |---------|-------|----------|------|
-| Admin | `admin@cybershieldnepal.com` | `Admin@CyberShield2026` | ADMIN |
-| Demo | `demo@cybershieldnepal.com` | `Demo@User2026` | USER |
+| Admin | `admin@hacheck.com` | `Admin@HaCheck2026` | ADMIN |
+| Demo | `demo@hacheck.com` | `Demo@User2026` | USER |
 
 ---
 

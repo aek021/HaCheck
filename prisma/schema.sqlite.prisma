@@ -1,4 +1,4 @@
-// CyberShield Nepal Database Schema - SQLite (Local Development)
+// HaCheck Database Schema - SQLite (Local Development)
 // Use this schema for local development only
 // For production (Vercel), use schema.prisma (PostgreSQL)
 

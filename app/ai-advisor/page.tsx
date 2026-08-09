@@ -267,7 +267,7 @@ export default function AIAdvisorPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Bot className="h-5 w-5 text-primary" />
-                  CyberShield AI Assistant
+                  HaCheck AI Assistant
                 </CardTitle>
                 <CardDescription>
                   Ask me anything about cybersecurity, online safety, or digital protection

@@ -60,10 +60,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="flex h-full flex-col">
           {/* Logo */}
           <div className="flex h-16 items-center justify-between border-b border-white/10 px-6">
-            <Link href="/" className="flex items-center space-x-2">
+          <Link href="/" className="flex items-center space-x-2">
               <Shield className="h-7 w-7 text-primary" />
               <span className="font-bold">
-                CyberShield <span className="text-gradient">Nepal</span>
+                Ha<span className="text-gradient">Check</span>
               </span>
             </Link>
             <button className="lg:hidden" onClick={() => setIsOpen(false)} aria-label="Close sidebar">
@@ -137,7 +137,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             </button>
             <div className="hidden items-center space-x-2 md:flex">
               <ShieldCheck className="h-5 w-5 text-success" />
-              <span className="text-sm text-muted-foreground">Protected by CyberShield Nepal</span>
+              <span className="text-sm text-muted-foreground">Protected by HaCheck</span>
             </div>
           </div>
           <div className="flex items-center space-x-4">

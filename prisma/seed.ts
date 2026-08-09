@@ -7,9 +7,9 @@ async function main() {
   console.log("🌱 Seeding database...");
 
   // Create admin user
-  const adminPassword = await bcrypt.hash("Admin@CyberShield2026", 12);
+  const adminPassword = await bcrypt.hash("Admin@HaCheck2026", 12);
   const admin = await prisma.user.upsert({
-    where: { email: "admin@cybershieldnepal.com" },
+    where: { email: "admin@hacheck.com" },
     update: {
       password: adminPassword,
       role: "ADMIN",
@@ -17,7 +17,7 @@ async function main() {
     },
     create: {
       name: "Admin",
-      email: "admin@cybershieldnepal.com",
+      email: "admin@hacheck.com",
       password: adminPassword,
       role: "ADMIN",
       mfaEnabled: true,
@@ -29,7 +29,7 @@ async function main() {
   // Create demo user
   const userPassword = await bcrypt.hash("Demo@User2026", 12);
   const demoUser = await prisma.user.upsert({
-    where: { email: "demo@cybershieldnepal.com" },
+    where: { email: "demo@hacheck.com" },
     update: {
       password: userPassword,
       role: "USER",
@@ -37,7 +37,7 @@ async function main() {
     },
     create: {
       name: "Demo User",
-      email: "demo@cybershieldnepal.com",
+      email: "demo@hacheck.com",
       password: userPassword,
       role: "USER",
       mfaEnabled: true,
@@ -160,7 +160,7 @@ async function main() {
       data: [
         {
           userId: demoUser.id,
-          title: "Welcome to CyberShield Nepal!",
+          title: "Welcome to HaCheck!",
           message: "Your digital safety journey starts here.",
         },
         {
@@ -258,7 +258,7 @@ async function main() {
       data: {
         userId: demoUser.id,
         fullName: "Demo User",
-        email: "demo@cybershieldnepal.com",
+        email: "demo@hacheck.com",
         phone: "+977 98XXXXXXXX",
         incidentType: "PHISHING",
         description: "Received a suspicious email claiming to be from my bank asking for OTP.",
@@ -271,8 +271,8 @@ async function main() {
   }
 
   console.log("✅ Seed data created successfully!");
-  console.log("👤 Admin: admin@cybershieldnepal.com / Admin@CyberShield2026");
-  console.log("👤 Demo: demo@cybershieldnepal.com / Demo@User2026");
+  console.log("👤 Admin: admin@hacheck.com / Admin@HaCheck2026");
+  console.log("👤 Demo: demo@hacheck.com / Demo@User2026");
 }
 
 main()

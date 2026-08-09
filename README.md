@@ -1,9 +1,8 @@
-<<<<<<< HEAD
-# 🛡️ CyberShield Nepal
+# 🛡️ HaCheck
 
 **AI-Powered Personal Cybersecurity & Digital Safety Platform for Nepal**
 
-CyberShield Nepal is a production-ready, hackathon-level web application that helps users detect cybersecurity risks, understand threats, and take immediate corrective action. The platform follows the workflow: **Scan → Analyze → Explain → Fix → Protect**.
+HaCheck is a production-ready, hackathon-level web application that helps users detect cybersecurity risks, understand threats, and take immediate corrective action. The platform follows the workflow: **Scan → Analyze → Explain → Fix → Protect**.
 
 ## 🚀 Features
 
@@ -63,8 +62,8 @@ CyberShield Nepal is a production-ready, hackathon-level web application that he
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/yourusername/cybershield-nepal.git
-cd cybershield-nepal
+git clone https://github.com/yourusername/hacheck.git
+cd hacheck
 ```
 
 2. **Install dependencies**
@@ -104,8 +103,8 @@ http://localhost:3000
 
 | Role | Email | Password |
 |------|-------|----------|
-| **Admin** | `admin@cybershieldnepal.com` | `Admin@CyberShield2026` |
-| **User** | `demo@cybershieldnepal.com` | `Demo@User2026` |
+| **Admin** | `admin@hacheck.com` | `Admin@HaCheck2026` |
+| **User** | `demo@hacheck.com` | `Demo@User2026` |
 
 ## 🗄️ Database Schema
 
@@ -220,14 +219,10 @@ MIT License - see LICENSE file
 
 ## 📞 Support
 
-- **Email**: support@cybershieldnepal.com
+- **Email**: support@hacheck.com
 - **Nepal Police Cyber Bureau**: https://cyberbureau.nepalpolice.gov.np
 - **Hello Sarkar**: https://hellosarkar.gov.np
 
 ---
 
 **Made with ❤️ for Nepal** 🇳🇵
-=======
-# hackafest2026
-This is a repository that includes all the code and web application developed by BoTek through 6 Hours Vibe-coding during Hackafest 2026 at BIC Biratnagar. 
->>>>>>> c98c52ca23a1f25b1b4b30dfbf952506e07ede3b

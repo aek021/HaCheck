@@ -47,7 +47,7 @@ export default function HomePage() {
             </h1>
 
             <p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground">
-              CyberShield Nepal is your AI-powered personal cybersecurity platform.
+              HaCheck is your AI-powered personal cybersecurity platform.
               Scan passwords, detect phishing, check email breaches, and get
               instant AI-powered protection — all in one place.
             </p>
@@ -150,7 +150,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <h2 className="text-3xl font-bold sm:text-4xl">
-              How <span className="text-gradient">CyberShield Nepal</span> Works
+              How <span className="text-gradient">HaCheck</span> Works
             </h2>
           </div>
 
@@ -239,7 +239,7 @@ export default function HomePage() {
             </h2>
             <p className="mx-auto mt-4 max-w-xl text-lg text-muted-foreground">
               Don't wait until it's too late. Take control of your
-              digital security today with CyberShield Nepal.
+              digital security today with HaCheck.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
               <Link href="/auth/signup">

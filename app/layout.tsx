@@ -8,11 +8,11 @@ const devanagari = Noto_Sans_Devanagari({ subsets: ["devanagari"], variable: "--
 
 export const metadata: Metadata = {
   title: {
-    default: "CyberShield Nepal - AI-Powered Cybersecurity Platform",
-    template: "%s | CyberShield Nepal",
+    default: "HaCheck - AI-Powered Cybersecurity Platform",
+    template: "%s | HaCheck",
   },
   description:
-    "Protect your digital life with CyberShield Nepal. Scan passwords, check email breaches, detect phishing URLs, and get AI-powered security advice.",
+    "Protect your digital life with HaCheck. Scan passwords, check email breaches, detect phishing URLs, and get AI-powered security advice.",
   keywords: [
     "cybersecurity",
     "Nepal",
@@ -21,21 +21,23 @@ export const metadata: Metadata = {
     "email breach checker",
     "AI security advisor",
     "digital safety",
+    "HaCheck",
+    "cybersecurity Nepal",
   ],
-  authors: [{ name: "CyberShield Nepal" }],
-  creator: "CyberShield Nepal",
+  authors: [{ name: "HaCheck" }],
+  creator: "HaCheck",
   openGraph: {
     type: "website",
     locale: "en_NP",
-    url: "https://cybershieldnepal.com",
-    title: "CyberShield Nepal - AI-Powered Cybersecurity Platform",
+    url: "https://hacheck.com",
+    title: "HaCheck - AI-Powered Cybersecurity Platform",
     description:
       "Protect your digital life before attackers do. Scan, analyze, explain, fix, and protect.",
-    siteName: "CyberShield Nepal",
+    siteName: "HaCheck",
   },
   twitter: {
     card: "summary_large_image",
-    title: "CyberShield Nepal",
+    title: "HaCheck",
     description: "AI-Powered Personal Cybersecurity & Digital Safety Platform for Nepal",
   },
   robots: {

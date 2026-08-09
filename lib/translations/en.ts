@@ -1,4 +1,4 @@
-// English Translations for CyberShield Nepal
+// English Translations for HaCheck
 export const en = {
   // Navigation
   "nav.home": "Home",
@@ -15,7 +15,7 @@ export const en = {
   "hero.badge": "Made for Nepal · Protect What Matters",
   "hero.title1": "Protect Your Digital Life",
   "hero.title2": "Before Attackers Do",
-  "hero.subtitle": "CyberShield Nepal is your AI-powered personal cybersecurity platform. Scan passwords, detect phishing, check email breaches, and get instant AI-powered protection — all in one place.",
+  "hero.subtitle": "HaCheck is your AI-powered personal cybersecurity platform. Scan passwords, detect phishing, check email breaches, and get instant AI-powered protection — all in one place.",
   "hero.ctaScan": "Run Free Security Scan",
   "hero.ctaDemo": "View Demo",
   "hero.free": "Free to Start",
@@ -42,7 +42,7 @@ export const en = {
 
   // Workflow
   "workflow.title1": "How",
-  "workflow.title2": "CyberShield Nepal",
+  "workflow.title2": "HaCheck",
   "workflow.title3": "Works",
   "workflow.scan": "Scan",
   "workflow.scan.desc": "Analyze passwords, URLs, emails, and messages for threats",
@@ -72,7 +72,7 @@ export const en = {
   // CTA
   "cta.title1": "Cyber Attacks Are",
   "cta.title2": "Increasing in Nepal",
-  "cta.subtitle": "Don't wait until it's too late. Take control of your digital security today with CyberShield Nepal.",
+  "cta.subtitle": "Don't wait until it's too late. Take control of your digital security today with HaCheck.",
   "cta.getStarted": "Get Started Free",
   "cta.emergency": "Emergency Help",
 
@@ -85,7 +85,7 @@ export const en = {
 
   // Auth
   "auth.welcomeBack": "Welcome Back",
-  "auth.signInSubtitle": "Sign in to your CyberShield Nepal account",
+  "auth.signInSubtitle": "Sign in to your HaCheck account",
   "auth.createAccount": "Create Your Account",
   "auth.signUpSubtitle": "Start protecting your digital life today",
   "auth.email": "Email",
@@ -138,7 +138,7 @@ export const en = {
   "dash.emergencyHelp": "Emergency Help",
   "dash.recentActivity": "Recent Activity",
   "dash.recentActivityDesc": "Your latest security actions",
-  "dash.protectedBy": "Protected by CyberShield Nepal",
+  "dash.protectedBy": "Protected by HaCheck",
   "dash.emergency": "Emergency",
 
   // Password Checker
@@ -288,7 +288,7 @@ export const en = {
   // AI Advisor
   "ai.title": "AI Security Advisor",
   "ai.subtitle": "Get instant answers to your cybersecurity questions",
-  "ai.assistant": "CyberShield AI Assistant",
+  "ai.assistant": "HaCheck AI Assistant",
   "ai.assistantDesc": "Ask me anything about cybersecurity, online safety, or digital protection",
   "ai.welcome": "How can I help you?",
   "ai.welcomeDesc": "Ask me about scam detection, account security, password safety, or any cybersecurity concern.",

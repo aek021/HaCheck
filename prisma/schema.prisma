@@ -1,4 +1,4 @@
-// CyberShield Nepal Database Schema
+// HaCheck Database Schema
 // PostgreSQL for production (Vercel + Supabase/Neon), SQLite fallback for local development
 
 generator client {

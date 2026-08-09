@@ -55,14 +55,14 @@ export function SignInForm() {
 
   async function handleDemoLogin() {
     setIsDemoLoading(true);
-    await handleSignIn("demo@cybershieldnepal.com", "Demo@User2026");
+    await handleSignIn("demo@hacheck.com", "Demo@User2026");
     setIsDemoLoading(false);
   }
 
   return (
     <AuthShell
       title="Welcome Back"
-      subtitle="Sign in to your CyberShield Nepal account"
+      subtitle="Sign in to your HaCheck account"
     >
       <form onSubmit={onSubmit} className="space-y-6">
         {error && (
