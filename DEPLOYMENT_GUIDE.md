@@ -6,7 +6,7 @@ The authentication system has been completely fixed for Vercel production. Here'
 
 ### Root Causes Identified
 
-1. **SQLite database on Vercel** (CRITICAL) - Vercel's serverless environment is ephemeral and read-only. SQLite files cannot persist. **Fixed**: Switched to PostgreSQL.
+1. **SQLite database on Vercel** (CRITICAL) - Vercel's serverless environment is ephemeral and read-only. SQLite files cannot persist. **Fixed**: Created dual-schema setup - SQLite for local dev, PostgreSQL for production.
 
 2. **No middleware.ts** - Protected routes had no server-side protection. **Fixed**: Added `middleware.ts` with proper route protection.
 
@@ -19,6 +19,32 @@ The authentication system has been completely fixed for Vercel production. Here'
 6. **In-memory rate limiting on serverless** - Won't work across function instances. **Fixed**: Removed from register route.
 
 7. **Missing NextAuth adapter models** - `Account`, `Session`, `VerificationToken` models were missing for Google OAuth. **Fixed**: Added to Prisma schema.
+
+---
+
+## 📋 Dual Database Setup
+
+The project now uses **two Prisma schemas**:
+
+| Schema | Database | Use Case |
+|--------|----------|----------|
+| `prisma/schema.sqlite.prisma` | SQLite (`dev.db`) | Local development |
+| `prisma/schema.prisma` | PostgreSQL | Vercel production |
+
+### Local Development
+```bash
+# Setup local database
+npm run db:local
+
+# Run dev server
+npm run dev
+```
+
+### Production (Vercel)
+```bash
+# Setup production database
+npm run db:prod
+```
 
 ---
 
@@ -71,7 +97,7 @@ After setting up the database, run the migration:
 
 ```bash
 # From your local machine
-npx prisma migrate deploy
+npx prisma migrate deploy --schema prisma/schema.prisma
 ```
 
 Or use Vercel's build command (already configured in `vercel.json`).
@@ -82,11 +108,6 @@ Seed the admin and demo users:
 
 ```bash
 # From your local machine
-npx prisma db seed
-```
-
-Or run the seed script directly:
-```bash
 npx tsx prisma/seed.ts
 ```
 
@@ -152,7 +173,7 @@ vercel --prod
 
 ### "Authentication Error" on Vercel
 1. Check Vercel logs: **Vercel → Project → Deployments → Latest → Logs**
-2. Verify `DATABASE_URL` is set correctly
+2. Verify `DATABASE_URL` is set correctly (PostgreSQL URL, not SQLite)
 3. Verify `NEXTAUTH_SECRET` is set
 4. Verify `NEXTAUTH_URL` matches your Vercel domain
 5. Check if database migration was applied
@@ -168,13 +189,19 @@ vercel --prod
 3. Try using the transaction pooler URL
 4. Check if IP restrictions are enabled
 
+### Local Development Database Errors
+1. Run `npm run db:local` to set up SQLite
+2. Verify `.env` has `DATABASE_URL="file:./dev.db"`
+3. Run `npm run dev` to start the dev server
+
 ---
 
 ## 📁 Files Modified
 
 | File | Change |
 |------|--------|
-| `prisma/schema.prisma` | Switched to PostgreSQL, added NextAuth models |
+| `prisma/schema.prisma` | PostgreSQL schema for production |
+| `prisma/schema.sqlite.prisma` | **NEW** - SQLite schema for local dev |
 | `lib/auth.ts` | Added logging, Google OAuth fix, redirect callback |
 | `middleware.ts` | **NEW** - Route protection |
 | `prisma/seed.ts` | Idempotent seeding for production |
@@ -185,5 +212,5 @@ vercel --prod
 | `lib/prisma.ts` | Serverless compatibility |
 | `next.config.mjs` | Serverless external packages |
 | `vercel.json` | Build configuration |
-| `package.json` | Added tsx, updated build script |
+| `package.json` | Added tsx, dual-schema scripts |
 | `.env.example` | Production environment variables |
