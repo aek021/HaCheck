@@ -18,8 +18,9 @@ export const authOptions: NextAuthOptions = {
   },
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      clientId: process.env.GOOGLE_CLIENT_ID || "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET || "",
+      allowDangerousEmailAccountLinking: true,
     }),
     CredentialsProvider({
       name: "credentials",
@@ -28,43 +29,70 @@ export const authOptions: NextAuthOptions = {
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Invalid credentials");
+        try {
+          if (!credentials?.email || !credentials?.password) {
+            console.error("[AUTH] Missing credentials");
+            throw new Error("Invalid credentials");
+          }
+
+          console.log("[AUTH] Looking up user:", credentials.email);
+          const user = await prisma.user.findUnique({
+            where: { email: credentials.email.toLowerCase() },
+          });
+
+          if (!user || !user.password) {
+            console.error("[AUTH] User not found or no password:", credentials.email);
+            throw new Error("Invalid credentials");
+          }
+
+          console.log("[AUTH] User found, comparing password...");
+          const isValid = await bcrypt.compare(credentials.password, user.password);
+          console.log("[AUTH] Password comparison result:", isValid);
+
+          if (!isValid) {
+            console.error("[AUTH] Invalid password for:", credentials.email);
+            throw new Error("Invalid credentials");
+          }
+
+          if (!user.isActive) {
+            console.error("[AUTH] Account disabled:", credentials.email);
+            throw new Error("Account disabled");
+          }
+
+          console.log("[AUTH] Authentication successful for:", credentials.email);
+          return {
+            id: user.id,
+            email: user.email,
+            name: user.name,
+            image: user.image,
+            role: user.role,
+          };
+        } catch (error) {
+          console.error("[AUTH] Authorization error:", error);
+          throw error;
         }
-
-        const user = await prisma.user.findUnique({
-          where: { email: credentials.email },
-        });
-
-        if (!user || !user.password) {
-          throw new Error("Invalid credentials");
-        }
-
-        const isValid = await bcrypt.compare(credentials.password, user.password);
-
-        if (!isValid) {
-          throw new Error("Invalid credentials");
-        }
-
-        if (!user.isActive) {
-          throw new Error("Account disabled");
-        }
-
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
-          role: user.role,
-        };
       },
     }),
   ],
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       if (user) {
         token.id = user.id;
         token.role = (user as any).role || "USER";
+      }
+      // For Google OAuth, fetch user from DB to get role
+      if (account?.provider === "google" && token.email) {
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { email: token.email as string },
+          });
+          if (dbUser) {
+            token.id = dbUser.id;
+            token.role = dbUser.role;
+          }
+        } catch (error) {
+          console.error("[AUTH] Error fetching user for Google OAuth:", error);
+        }
       }
       return token;
     },
@@ -75,8 +103,16 @@ export const authOptions: NextAuthOptions = {
       }
       return session;
     },
+    async redirect({ url, baseUrl }) {
+      // Allows relative callback URLs
+      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      // Allows callback URLs on the same origin
+      else if (new URL(url).origin === baseUrl) return url;
+      return baseUrl;
+    },
   },
   secret: process.env.NEXTAUTH_SECRET,
+  debug: process.env.NODE_ENV === "development",
 };
 
 declare module "next-auth" {

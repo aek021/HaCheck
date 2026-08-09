@@ -4,8 +4,7 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { Eye, EyeOff, Loader2, LogIn, Zap } from "lucide-react";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,18 +13,12 @@ import { Label } from "@/components/ui/label";
 export function SignInForm() {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setIsLoading(true);
+  async function handleSignIn(email: string, password: string) {
     setError(null);
-
-    const formData = new FormData(e.currentTarget);
-    const email = formData.get("email") as string;
-    const password = formData.get("password") as string;
-
     try {
       const result = await signIn("credentials", {
         email,
@@ -35,15 +28,35 @@ export function SignInForm() {
 
       if (result?.error) {
         setError(result.error);
-      } else {
-        router.push("/dashboard");
-        router.refresh();
+        return false;
       }
+
+      router.push("/dashboard");
+      router.refresh();
+      return true;
     } catch (err) {
+      console.error("[SIGNIN] Error:", err);
       setError("An error occurred. Please try again.");
-    } finally {
-      setIsLoading(false);
+      return false;
     }
+  }
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setIsLoading(true);
+
+    const formData = new FormData(e.currentTarget);
+    const email = formData.get("email") as string;
+    const password = formData.get("password") as string;
+
+    await handleSignIn(email, password);
+    setIsLoading(false);
+  }
+
+  async function handleDemoLogin() {
+    setIsDemoLoading(true);
+    await handleSignIn("demo@cybershieldnepal.com", "Demo@User2026");
+    setIsDemoLoading(false);
   }
 
   return (
@@ -101,7 +114,7 @@ export function SignInForm() {
           </Link>
         </div>
 
-        <Button type="submit" className="w-full" disabled={isLoading}>
+        <Button type="submit" className="w-full" disabled={isLoading || isDemoLoading}>
           {isLoading ? (
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           ) : (
@@ -110,6 +123,23 @@ export function SignInForm() {
           {isLoading ? "Signing in..." : "Sign In"}
         </Button>
       </form>
+
+      <div className="mt-4">
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full border-primary/30 text-primary hover:bg-primary/10"
+          onClick={handleDemoLogin}
+          disabled={isLoading || isDemoLoading}
+        >
+          {isDemoLoading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Zap className="mr-2 h-4 w-4" />
+          )}
+          {isDemoLoading ? "Logging in..." : "Try Demo Login"}
+        </Button>
+      </div>
 
       <div className="my-6 flex items-center gap-4">
         <div className="h-px flex-1 bg-border" />
@@ -121,7 +151,7 @@ export function SignInForm() {
         variant="outline"
         className="w-full"
         onClick={() => signIn("google", { callbackUrl: "/dashboard" })}
-        disabled={isLoading}
+        disabled={isLoading || isDemoLoading}
       >
         <svg className="mr-2 h-4 w-4" viewBox="0 0 24 24">
           <path
